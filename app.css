@@ -201,7 +201,7 @@ body[data-v=add] #dock{display:none}body[data-v=add] main{display:flex;flex-dire
 @media(max-width:350px){.nav button{font-size:11px}.nav .add{width:52px;height:52px}#dock{padding-left:2px;padding-right:2px}}
 body[data-saving] #dock:before{content:"";position:absolute;left:0;top:-1px;height:2px;width:30%;background:var(--go);animation:sv 1s ease-in-out infinite alternate}@keyframes sv{to{left:70%}}@media(prefers-reduced-motion:reduce){body[data-saving] #dock:before{animation:none;width:100%}}
 .val,.mid,.big2,.can b,.face b,.plastic b,.amt,.tot{letter-spacing:.012em}
-.steps{margin:12px 0 4px;padding-left:22px}.steps li{padding:5px 0 5px 4px}
+.steps{margin:12px 0 4px;padding-left:22px}.steps li{padding:5px 0 5px 4px}.steps.go{list-style:none;padding:0;counter-reset:n;margin:0}.steps.go li{counter-increment:n;position:relative;padding:10px 0 10px 40px;font-size:16px;line-height:24px}.steps.go li:before{content:counter(n);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--hi);display:grid;place-items:center;font-size:14px;font-weight:600}.steps.go .pill{margin-top:10px}.steps.go b{font-weight:600}.steps.go small{display:block;color:var(--mu);font-size:14px}.lead{margin:16px 4px 12px}.steps.go a.pill{color:var(--tx)}.box:has(.go)+.box{margin-top:10px}
 a.pill{display:grid;place-items:center;text-decoration:none}
 /* what you own: each group's share, and its colour beside its name */
 .g-cash{--g:var(--a1)}.g-inv{--g:var(--a2)}.g-lock{--g:var(--a3)}.g-prop{--g:var(--a4)}.g-use{--g:var(--a5)}

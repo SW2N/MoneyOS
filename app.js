@@ -1095,6 +1095,45 @@ due tomorrow=ครบกำหนดพรุ่งนี้
 due in # days=ครบกำหนดในอีก # วัน
 # day late=ช้า # วัน
 The app was not sure about them=แอปไม่แน่ใจว่าเป็นค่าอะไร
+iPhone Shortcut=คำสั่งลัด iPhone
+Add payments from alerts or your screen=เพิ่มรายการจากแจ้งเตือนหรือหน้าจอ
+Add payments without typing=เพิ่มรายการโดยไม่ต้องพิมพ์
+Your iPhone can pass on bank alerts, or read a payment from your screen. First the app makes a private link. It can only add payments, never read your records.=iPhone ส่งแจ้งเตือนธนาคารให้แอป หรืออ่านยอดจากหน้าจอได้ แอปจะสร้างลิงก์ส่วนตัวก่อน ลิงก์นี้เพิ่มรายการได้เท่านั้น อ่านข้อมูลของคุณไม่ได้
+Make my link=สร้างลิงก์
+Screen=หน้าจอ
+Double-tap the back of your iPhone on a payment screen, and the app reads the amount.=แตะหลัง iPhone สองครั้งที่หน้าจ่ายเงิน แล้วแอปจะอ่านยอดให้
+Copy your link=คัดลอกลิงก์ของคุณ
+Copy the link=คัดลอกลิงก์
+Start a new shortcut=สร้างคำสั่งลัดใหม่
+Open Shortcuts=เปิดแอปคำสั่งลัด
+Open this page on your iPhone to do this with one tap.=เปิดหน้านี้บน iPhone เพื่อทำด้วยการแตะครั้งเดียว
+Press play once and allow the connection=กดเล่นหนึ่งครั้งแล้วอนุญาตการเชื่อมต่อ
+Turn the automation on=เปิดใช้การทำงานอัตโนมัติ
+Connected=เชื่อมต่อแล้ว
+Nothing received yet=ยังไม่ได้รับข้อมูล
+Press play in the shortcut, then come back here=กดเล่นในคำสั่งลัด แล้วกลับมาที่นี่
+You check each one before it is saved.=คุณตรวจทุกรายการก่อนบันทึก
+Clear purchases are saved at once. Anything unclear waits on Home for your answer. Codes and passwords are never kept.=รายการที่ชัดเจนจะบันทึกทันที รายการที่ไม่ชัดเจนจะรอคำตอบที่หน้าหลัก ไม่เก็บรหัสใด ๆ
+Turn off and remove the link=ปิดและลบลิงก์
+Turn off the shortcut?=ปิดคำสั่งลัดไหม
+The link stops working. Your payments stay.=ลิงก์จะใช้ไม่ได้ รายการของคุณยังอยู่
+Turn off=ปิด
+Is this a payment?=นี่คือการจ่ายเงินไหม
+Your screen=หน้าจอของคุณ
+Each time {a} sends an alert, the payment is added by itself.=ทุกครั้งที่ {a} แจ้งเตือน แอปจะเพิ่มรายการให้เอง
+Search and add=ค้นหาแล้วเพิ่ม
+, then= แล้ว
+Under Automation, add=ในหมวดการทำงานอัตโนมัติ เพิ่ม
+and choose the {a} app=แล้วเลือกแอป {a}
+, then paste the link= แล้ววางลิงก์
+Open its arrow and set Method to=กดลูกศรของมัน แล้วตั้ง Method เป็น
+Tap=แตะ
+. Type= พิมพ์
+as the name, and choose=เป็นชื่อ แล้วเลือก
+, as the value= เป็นค่า
+as the value=เป็นค่า
+In iPhone Settings, open Accessibility, Touch, Back Tap, Double Tap, and choose your shortcut=ในการตั้งค่า iPhone เปิด การช่วยการเข้าถึง, สัมผัส, แตะด้านหลัง, แตะสองครั้ง แล้วเลือกคำสั่งลัดของคุณ
+Last heard {a}=ได้รับล่าสุด {a}
 `;
 const LANG = (() => {
   const MO = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), LONG = "January February March April May June July August September October November December".split(" ");
@@ -1309,8 +1348,8 @@ const CODES = /รหัสยืนยัน|รหัสผ่านครั�
 const num = (s) => (s == null ? undefined : Number(s.replace(/,/g, "")));
 const digitsOf = (s = "") => s.replace(/\D/g, "");
 
-// A bank name in an email, as the short name used in the app.
-function bankName(s = "") {
+// A bank name in an email, as the short name used in the app. With "known", anything else gives "".
+function bankName(s = "", known = false) {
   const t = s.toLowerCase();
   const list = [
     [/kasikorn|กสิกร|kbank/, "KBank"], [/tmbthanachart|ttb|ทหารไทย|ธนชาต|ทีทีบี/, "ttb"], [/united overseas|uob|ยูโอบี/, "UOB"],
@@ -1318,7 +1357,7 @@ function bankName(s = "") {
     [/krung ?thai|ktb|กรุงไทย/, "Krungthai"], [/government savings|gsb|ออมสิน/, "GSB"], [/kiatnakin|kkp|เกียรตินาคิน/, "KKP"],
     [/cimb/, "CIMB"], [/land and houses|lh bank|แลนด์/, "LH Bank"], [/tisco|ทิสโก้/, "TISCO"],
   ];
-  return list.find(([re]) => re.test(t))?.[1] ?? s.trim().slice(0, 40);
+  return list.find(([re]) => re.test(t))?.[1] ?? (known ? "" : s.trim().slice(0, 40));
 }
 
 // People have a title in front of their name. They are never sorted as shops.
@@ -1405,9 +1444,41 @@ function kbank(m) {
   return { ...base, type: "bill", payee, ...(isPerson(shop.match(/\((?:ชื่อบัญชี|Account Name):\s*([^)]*)/)?.[1] ?? "") && !guess(payee).main ? {} : guess(payee)) };
 }
 
+// ---------- alerts sent by the iPhone ----------
+// The text of one phone notification: its title on the first line, then the message. Wording differs between banks and changes
+// over time, so only a plain card purchase is recorded. Anything else with an amount waits for review, and chats are dropped.
+const SECRET = /OTP|รหัส(?:ยืนยัน|ลับ|ผ่าน|\s*\d)|passcode|password|verification|ห้ามบอก|ห้ามแจ้ง|do not share|\bPIN\s*[:=]?\s*\d/i;
+const BAHT = /(?:(?:฿|THB|บาท)\s*(\d[\d,]*(?:\.\d{1,2})?)|(\d[\d,]*(?:\.\d{1,2})?)\s*(?:บาท|บ\.|THB|baht|฿))/gi;
+const NOT_SPENT = /(?:คงเหลือ|วงเงิน|ใช้ได้|ค่าธรรมเนียม|available|balance|remaining|limit|fee)[^\d฿]{0,20}$/i;
+const SPENT = /ใช้จ่าย|รูดบัตร|ซื้อสินค้า|ชำระค่าสินค้า|ยอดใช้บัตร|ใช้บัตร|\b(?:spent|purchase|charged)\b|card (?:payment|transaction|used)|paid (?:at|to)\b/i;
+const FAILED = /ไม่สำเร็จ|ไม่อนุมัติ|ถูกปฏิเสธ|declined|failed|unsuccessful|rejected/i;
+const UNCLEAR = /คืนเงิน|ยกเลิก|ได้รับชำระ|รับชำระ|ชำระบัตร|ชำระยอด|เงินเข้า|รับโอน|โอนเงิน|ถอน|แบ่งจ่าย|refund|revers|cancel|received|deposit|withdraw|transfer/i;
+const ADVERT = /สินเชื่อ|กู้|ดอกเบี้ย|โปรโมชั่น|โปรโมชัน|ส่วนลด|สมัคร|สูงสุด|ขั้นต่ำ|เมื่อใช้จ่าย|เมื่อมียอด|ทุกๆ|ทุก ๆ|ครบทุก|ลุ้น|รับฟรี|\bloan|promo|discount|\boffer|apply now|up to|minimum|when you spend|every\b/i;
+const BILL_DUE = /ครบกำหนด|ยอดเรียกเก็บ|ใบแจ้งยอด|statement|payment due|due date/i;
+function shopIn(text) {
+  for (const m of text.matchAll(/(?:(?<!วัน|เ|พื้น|หน้า|สถาน)ที่(?:ร้าน(?:ค้า)?)?|ร้านค้า|\bmerchant|\bat\b|@)[ \t]*:?[ \t]*([^\n]+)/gi)) {
+    const s = m[1].split(/\s*(?:วันที่|เมื่อ|เวลา|คงเหลือ|วงเงิน|ยอด|จำนวน|สอบถาม|โทร|ด้วยบัตร|ผ่านบัตร|บัตร|\bon\s+\d|\bavailable\b|\bbalance\b|\bcall\b|\busing\b|\bwith card\b|\(|(?:THB|฿)\s*\d|\d[\d,.]*\s*(?:บาท|THB)|\d{1,2}[/.-]\d{1,2}[/.-]|\d{1,2}:\d\d)/i)[0].replace(/[\s.,;:-]+$/, "").trim();
+    if (/\p{L}/u.test(s) && !/^(?:ลงท้าย|ผ่านมา|ท่าน|คุณ)/.test(s)) return s.slice(0, 90);
+  }
+  return "";
+}
+function phoneAlert(m) {
+  const text = m.body ?? "", title = text.trim().split("\n")[0];
+  const bank = bankName(m.app, true) || bankName(title, true);               // LINE: only a chat named after a bank counts
+  if (!bank || SECRET.test(text) || CODES.test(text) || FAILED.test(text)) return { skip: true };
+  const found = [...text.matchAll(BAHT)], sums = [...new Set(found.filter((x) => !NOT_SPENT.test(text.slice(0, x.index))).map((x) => num(x[1] ?? x[2])).filter((v) => v > 0))];
+  const card = text.match(/(?:(?<![a-wyz])[x*•]+[- ]?|ลงท้าย(?:ด้วย)?\s*|เลขท้าย\s*|บัตร[^\d\n]{0,20}|ending(?: in| with)?\s*)(\d{4})(?!\d|[,.]\d|\s*(?:บาท|บ\.|THB|฿))/i)?.[1] ?? "";
+  if (!found.length || BILL_DUE.test(text) || (ADVERT.test(text) && !card)) return { skip: true };
+  if (sums.length !== 1 || !SPENT.test(text) || UNCLEAR.test(text) || ADVERT.test(text)) return null;
+  const payee = shopIn(text);
+  return { type: "card_purchase", at: m.received, amount: sums[0], bank, digits: card, payee, ...guess(payee) };
+}
+
 // null means "a person should look at this". A guess is never saved as if it were certain.
 function parse(m) {
   const sender = (m.sender ?? "").toLowerCase();
+  if (m.source === "phone:screen") return SECRET.test(m.body ?? "") || CODES.test(m.body ?? "") || !/\d\.\d\d(?!\d)/.test(m.body ?? "") ? { skip: true } : null;   // a picture of the screen always waits for you
+  if (/^phone:/.test(m.source ?? "")) return phoneAlert(m);
   if (CODES.test(`${m.subject ?? ""}\n${m.body ?? ""}`)) return { skip: true };
   if (/kplus@kasikornbank\.com/.test(sender)) return kbank(m);
   if (/@(ttbbank|tmbbank)\.com/.test(sender)) {
@@ -1544,7 +1615,8 @@ function record(db, m) {
   if (x.ref && T.some((t) => t.ref === x.ref)) { alert.status = 'duplicate'; return 'duplicate'; }
 
   const live = db.accounts.filter((a) => !a.archived), review = [];
-  const from = (live.find((a) => a.bank === x.bank && a.match_digits.some((d) => sameNo(d, x.digits))) || {}).id || null;
+  const cards = x.type === 'card_purchase' ? live.filter((a) => a.kind === 'card' && a.bank.toLowerCase() === x.bank.toLowerCase()) : [];
+  const from = (live.find((a) => a.bank === x.bank && a.match_digits.some((d) => sameNo(d, x.digits))) || (!x.digits && cards.length === 1 ? cards[0] : {})).id || null;   // no digits in the alert: fine if you have one card there
   if (!from) review.push('account');
   let kind = ['money_in', 'refund'].includes(x.type) ? 'in' : 'out', to = null, rule = null, cat = null;
   const own = ((db.profile[0] || {}).own_names || []).some((o) => nameKey(o) === nameKey(payee));
@@ -1578,13 +1650,17 @@ function record(db, m) {
   }
 
   // the same payment typed by hand, or reported by another source
-  const twin = T.filter((t) => !t.ref && t.kind === kind && t.amount === amount && (!t.account_id || t.account_id === from) && t.source !== m.source && near(t, t.source === 'typed' ? 864e5 : 9e5));
+  const twin = T.filter((t) => (!t.ref || !x.ref) && t.kind === kind && t.amount === amount && (!t.account_id || t.account_id === from || (!from && x.type === 'card_purchase' && !x.digits && byId(db, 'accounts', t.account_id).bank === x.bank)) && !t.source.split('+').includes(m.source) && near(t, t.source === 'typed' ? 864e5 : 9e5));
   if (twin.length === 1) {
     const t = twin[0], had = t.category_id;
-    update(db, 'transactions', t.id, { ref: x.ref, occurred_at: x.at, fee: x.fee || 0, balance_after: x.balance, account_id: t.account_id || from, to_account_id: t.to_account_id || to, payee: t.payee || payee, category_id: had || cat, review: had ? without(review, 'category') : t.to_account_id ? without(review, 'wallet', 'own_account') : review });
+    if (!x.ref && t.source !== 'typed') {                                    // a second alert adds only what is missing
+      const review = from ? without(t.review, 'account') : t.review;
+      update(db, 'transactions', t.id, { source: t.source + '+' + m.source, account_id: t.account_id || from, payee: t.payee || payee, category_id: had || cat, review: had || cat ? without(review, 'category') : review }); alert.status = 'duplicate'; return 'matched';
+    }
+    update(db, 'transactions', t.id, { source: x.ref ? t.source : t.source + '+' + m.source, ref: x.ref, occurred_at: x.at, fee: x.fee || 0, balance_after: x.balance, account_id: t.account_id || from, to_account_id: t.to_account_id || to, payee: t.payee || payee, category_id: had || cat, review: had ? without(review, 'category') : t.to_account_id ? without(review, 'wallet', 'own_account') : review });
     alert.status = 'duplicate'; return 'matched';
   }
-  if (twin.length > 1 || (!x.ref && T.some((t) => !t.ref && t.kind === kind && t.amount === amount && t.account_id === from && t.source === m.source && near(t, 3e5)))) review.push('looks_alike');
+  if (twin.length > 1 || (!x.ref && T.some((t) => !t.ref && t.kind === kind && t.amount === amount && t.account_id === from && t.source.split('+').includes(m.source) && near(t, 3e5)))) review.push('looks_alike');
   const t = insert(db, 'transactions', { occurred_at: x.at, kind, amount, fee: x.fee || 0, account_id: from, to_account_id: to, payee, payee_bank: x.to_bank || '', payee_digits: digits, category_id: cat, source: m.source, ref: x.ref, balance_after: x.balance, review });
   return t.review.length ? 'review' : 'saved';
 }
@@ -1744,7 +1820,7 @@ function everything(db) {
     pocket_balances: db.pockets.map((p) => ({ pocket_id: p.id, balance: pocket[p.id] || 0, added: added[p.id] || {} })),
   });
 }
-return { change, everything, with: (l, f) => { ids = [...(l || [])]; made = []; const out = f(); return { out, ids: made }; } }; })();
+return { change, everything, bankName, with: (l, f) => { ids = [...(l || [])]; made = []; const out = f(); return { out, ids: made }; } }; })();
 "use strict";
 {
 const $ = (s, e = document) => e.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1793,7 +1869,7 @@ const catOptions = (type, pick, pre = "") => cats.filter((c) => c.type === type 
 // The same rules run here and at Google. A change shows at once from the copy in this page, then Google saves it and sends back the true records.
 // Calls go one at a time, in order. Google makes each record with the ids chosen here, so a call sent twice is kept once.
 let fresh = null, base = null, sure = null, pending = [], busy = false, waiting = 0, turn = 0, reading = null;
-const ONLY_GOOGLE = ["export_mine", "restore_backup", "read_image", "connect", "disconnect", "leave"], READS = ["export_mine", "read_statement", "read_image", "connect", "disconnect", "leave"];
+const ONLY_GOOGLE = ["shortcut", "export_mine", "restore_backup", "read_image", "connect", "disconnect", "leave"], READS = ["shortcut", "export_mine", "read_statement", "read_image", "connect", "disconnect", "leave"];
 const send = (q) => new Promise((done) => {
   const fail = (e) => { console.error(e?.message); done({ error: { message: e?.message } }); };
   google.script.run.withFailureHandler(fail).withSuccessHandler((text) => { try { done(JSON.parse(text)); } catch (e) { fail(e); } }).api(q ? JSON.stringify(q) : "");
@@ -1977,8 +2053,11 @@ const phoneBox = () => window.PHONE ? sect("This phone", item({ attrs: "data-lea
 async function connectPhone() {
   const r = await call({ rpc: "connect" }); if (r.error) return toast(why(r.error)); const url = about.page + "#" + r.data.code;
   dialog(`<h2>Connect a phone</h2><p class="s">Do this on the phone. The code works once, for 15 minutes.</p><ol class="steps"><li>Tap Copy the code.</li><li>Tap Open the page, then Share, then Add to Home Screen.</li><li>Open the new icon. If it asks for the code, tap Paste.</li></ol><div class="grid2"><button type="button" class="pill glass" data-copy>Copy the code</button><a class="pill black" href="${esc(url)}" target="_blank" rel="noopener">Open the page</a></div><button class="pill quiet wide" value="no" formnovalidate>Close</button>`, () => true);
-  $("#dlg").onclick = async (e) => { const b = e.target.closest("[data-copy]"); if (!b) return; try { await navigator.clipboard.writeText(r.data.code); } catch { const t = document.createElement("textarea"); t.value = r.data.code; b.after(t); t.select(); document.execCommand("copy"); t.remove(); } b.textContent = "Copied"; };
+  $("#dlg").onclick = (e) => { const b = e.target.closest("[data-copy]"); if (b) copy(b, r.data.code); };
 }
+async function copy(b, text) { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; b.after(t); t.select(); document.execCommand("copy"); t.remove(); } b.textContent = "Copied"; }
+// Banks whose alerts an iPhone can pass on. KBank is left out because its emails are read already.
+const scBanks = () => { const l = [...new Set(accts().map((a) => RULES.bankName(a.bank || "", true)).filter((b) => b && b !== "KBank"))]; return l.length ? l.slice(0, 4) : ["ttb", "UOB"]; };
 const empty = (h, t, b = "") => `<div class="empty"><h2>${h}</h2><p class="s">${t}</p>${b}</div>`;
 const segs = (list, on, attr) => `<div class="segs" role="group">${list.map(([k, t]) => `<button data-${attr}="${esc(k)}" aria-pressed="${k === on}">${t}</button>`).join("")}</div>`;
 const ago = (t) => { if (!t) return "never"; const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 2 ? "just now" : m < 90 ? m + " minutes ago" : m < 2880 ? Math.round(m / 60) + " hours ago" : Math.round(m / 1440) + " days ago"; };
@@ -2003,7 +2082,7 @@ const kindOf = (t) => ["looks_alike", "account", "wallet", "own_account"].find((
 function question(q, n, of) {
   const count = of > 1 ? `<span class="sm s">${n} of ${of}</span>` : "", box = (h, who, sub, v, body) => `<div class="ask"><div class="row"><h2>${h}</h2>${count}</div><div class="row who"><span>${who}<small>${sub}</small></span><span class="mid">${v}</span></div><div class="chips">${body}</div></div>`;
   if (q.gap) { const g = q.gap, v = num(g.gap), l = often(v > 0 ? "income" : "spending").slice(0, 2); return box(v > 0 ? "Money came in. What was it?" : "Money went out. What was it?", esc(acctName(g.account_id)), `${nice(bkkDay(g.since))}, ${bkkTime(g.since)} to ${bkkDay(g.since) === bkkDay(g.until) ? "" : nice(bkkDay(g.until)) + ", "}${bkkTime(g.until)}`, `<span class="${v > 0 ? "good" : "bad"}">${v > 0 ? "+" : "−"}${fx(Math.abs(v))}</span>`, l.map((c) => catChip(c, `data-gapcat="${g.tx_id}|${c}"`)).join("") + chip("My own transfer", `data-gapown="${g.tx_id}"`) + chip("Something else", `data-gappick="${g.tx_id}"`)); }
-  if (q.a) return box("I could not read this email", esc(q.a.subject || "Bank message"), nice(bkkDay(q.a.received_at)), "", `<pre>${esc(q.a.body)}</pre>` + chip("Add it as a payment", `data-fromalert="${q.a.id}"`, true) + chip("Nothing to add", `data-closealert="${q.a.id}"`));
+  if (q.a) return box(/^phone:/.test(q.a.source) ? "Is this a payment?" : "I could not read this email", esc(q.a.subject || "Bank message"), nice(bkkDay(q.a.received_at)), "", `<pre>${esc(q.a.body)}</pre>` + chip("Add it as a payment", `data-fromalert="${q.a.id}"`, true) + chip("Nothing to add", `data-closealert="${q.a.id}"`));
   const t = q.t, k = kindOf(t), who = esc(t.name || "No name"), sub = `${esc(acctName(t.account_id) || "Unknown account")}, ${soonDay(t.date)} ${t.time}`;
   if (k === "looks_alike") return box("Is this the same payment twice?", who, sub, signed(t), chip("Keep both", `data-keep="${t.id}"`, true) + chip("Remove this one", `data-drop="${t.id}"`));
   if (k === "account") return box("Which account was this?", who, sub, signed(t), accts().map((a) => chip(esc(a.name), `data-acct="${t.id}|${a.id}"`)).join(""));
@@ -2130,6 +2209,18 @@ const P = {
   remind() {
     const n = remindDays(), t = iso(today()), ex = (k) => DUE.soon(t, k, dueInput()), l = ex(n || 3).length ? ex(n || 3) : ex(40).slice(0, 1), m = l.length ? DUE.letter(l, t) : null;
     return top("Email reminders", { back: 1 }) + `<p class="s">The app emails you, and only you, at about 8:00 in the morning. You get one email before each payment is due and one more on the day if it is still not paid.</p>` + sect("How early", segs([["0", "Off"], ["1", "1 day"], ["3", "3 days"], ["5", "5 days"], ["7", "7 days"]], String(n), "remind")) + (m ? sect("What it will say", `<h3>${esc(m.subject)}</h3><p class="mailb">${esc(m.body)}</p>`) : "");
+  },
+  shortcut() {
+    const s = about.shortcut, h = top("iPhone Shortcut", { back: 1 }), l = [...scBanks(), "screen"], k = l.includes(st.sc) ? st.sc : l[0], scr = k === "screen", seen = s?.seen?.[k], bank = esc(k);
+    if (!s) return h + empty("Add payments without typing", "Your iPhone can pass on bank alerts, or read a payment from your screen. First the app makes a private link. It can only add payments, never read your records.", btn("Make my link", "data-scon", "black"));
+    const step = (t, b = "") => `<li>${t}${b}</li>`;
+    return h + segs(l.map((x) => [x, x === "screen" ? "Screen" : esc(x)]), k, "sc") + `<p class="s lead">${scr ? "Double-tap the back of your iPhone on a payment screen, and the app reads the amount." : `Each time ${bank} sends an alert, the payment is added by itself.`}</p>` +
+      `<div class="box"><ol class="steps go">` + step("Copy your link", `<button class="pill black wide" data-sccopy="${esc(k)}">Copy the link</button>`) + step("Start a new shortcut", window.PHONE ? '<a class="pill glass wide" href="shortcuts://create-shortcut">Open Shortcuts</a>' : "<small>Open this page on your iPhone to do this with one tap.</small>") +
+      (scr ? step("Search and add <b data-raw>Take Screenshot</b>, then <b data-raw>Extract Text from Image</b>") : step(`Under Automation, add <b data-raw>Notification</b> and choose the ${bank} app`)) +
+      step("Search and add <b data-raw>Get Contents of URL</b>, then paste the link") + step("Open its arrow and set Method to <b data-raw>POST</b>") + step(`Tap <b data-raw>Add new field</b>, then <b data-raw>Text</b>. Type <b data-raw>text</b> as the name, and ${scr ? "choose <b data-raw>Text from Image</b> as the value" : "choose <b data-raw>Notification</b>, then <b data-raw>Body</b>, as the value"}`) +
+      step("Press play once and allow the connection") + (scr ? step("In iPhone Settings, open Accessibility, Touch, Back Tap, Double Tap, and choose your shortcut") : step("Turn the automation on")) + "</ol></div>" +
+      `<div class="box one">${item({ lead: disc(seen ? "shield" : "bell", seen ? "green" : "ink"), name: seen ? "Connected" : "Nothing received yet", sub: seen ? `Last heard ${ago(seen)}` : "Press play in the shortcut, then come back here" })}</div>` +
+      `<p class="s lead">${scr ? "You check each one before it is saved." : "Clear purchases are saved at once. Anything unclear waits on Home for your answer. Codes and passwords are never kept."}</p><p class="after">${btn("Turn off and remove the link", "data-scoff", "quiet wide")}</p>`;
   },
   payday() {
     const s = safe(), n = today(); if (!s.pay) return top("Payday", { back: 1 }) + empty("No salary yet", "Add your salary to see how to divide it.", btn("Add salary", 'data-new="salary"', "black"));
@@ -2269,7 +2360,7 @@ const P = {
     const s = one("salary"), pf = one("prefs");
     return top("Settings", { back: 1 }) + `<section><h2>Look</h2>${looks(pf)}</section>` + sect("Language", segs([["en", "English"], ["th", "ไทย"]], pf.lang || "en", "lang")) + sect("Reminders and planning", item({ attrs: 'data-go="remind"', lead: disc("bell", "gold"), name: "Email reminders", sub: "Before bills and card bills are due", val: remindDays() ? `${remindDays()} ${remindDays() === 1 ? "day" : "days"}` : "Off", more: 1 }) + item({ attrs: 'data-go="limits"', lead: disc("gauge", "green"), name: "Spending limits", val: K("limit").length, more: 1 }) + item({ attrs: 'data-go="tax"', lead: disc("file-text", "ink"), name: "Tax estimate", more: 1 })) + sect("Pay and safe to spend", item({ attrs: s.id ? `data-form="${s.id}"` : 'data-new="salary"', lead: disc("briefcase", "green"), name: "Salary and paydays", val: s.id ? f0(num(s.monthly)) : "Add", more: 1 }) + item({ attrs: pf.id ? `data-form="${pf.id}"` : 'data-new="prefs"', lead: disc("shield", "blue"), name: "The least to keep", val: f0(num(pf.min)), more: 1 }) + K("income").map((i) => item({ attrs: `data-form="${i.id}"`, lead: disc("coins", "green"), name: esc(i.name), sub: nice(i.date), val: f0(num(i.amount)), more: 1 })).join("") + item({ attrs: 'data-new="income"', lead: disc("coins", "green"), name: "Add a bonus or other one-off income", more: 1 })) +
       sect("Sorting your records", item({ attrs: 'data-go="categories"', lead: disc("folder", "ink"), name: "Categories", val: cats.length, more: 1 }) + item({ attrs: 'data-go="acats"', lead: disc("package", "ink"), name: "Asset categories", sub: "Investments, property and things", val: acats().filter((c) => c.group !== "cash").length, more: 1 }) + item({ attrs: "data-names", lead: disc("users", "sky"), name: "My names on transfers", sub: "Transfers to these names are your own", val: names.length, more: 1 })) +
-      phoneBox() + sect("Bank emails and copies", item({ lead: disc("mail", "blue"), name: "Bank emails", sub: `Checked ${ago(about.checked)}` }) + item({ attrs: 'id="export"', lead: disc("download", "sage"), name: "Save a copy now", sub: `Weekly copy in Google Drive: ${ago(about.backup)}`, more: 1 }) + item({ attrs: 'id="restore"', lead: disc("history", "plum"), name: "Go back to a saved copy", more: 1 }) + `<a class="li" id="sheet" href="${esc(about.sheet)}" target="_blank" rel="noopener">${disc("sheet", "green")}<span class="grow">Open the Google Sheet</span>${ic("next")}</a><input type="file" id="file" accept=".json,application/json" hidden>`);
+      phoneBox() + sect("Bank emails and copies", item({ lead: disc("mail", "blue"), name: "Bank emails", sub: `Checked ${ago(about.checked)}` }) + item({ attrs: 'data-go="shortcut"', lead: disc("smartphone", "ink"), name: "iPhone Shortcut", sub: "Add payments from alerts or your screen", more: 1 }) + item({ attrs: 'id="export"', lead: disc("download", "sage"), name: "Save a copy now", sub: `Weekly copy in Google Drive: ${ago(about.backup)}`, more: 1 }) + item({ attrs: 'id="restore"', lead: disc("history", "plum"), name: "Go back to a saved copy", more: 1 }) + `<a class="li" id="sheet" href="${esc(about.sheet)}" target="_blank" rel="noopener">${disc("sheet", "green")}<span class="grow">Open the Google Sheet</span>${ic("next")}</a><input type="file" id="file" accept=".json,application/json" hidden>`);
   },
   categories() {
     const used = {}; for (const t of tx) if (t.category_id) used[t.category_id] = (used[t.category_id] || 0) + 1;
@@ -2573,7 +2664,7 @@ document.addEventListener("click", async (e) => {
   else if (d.gapcat) fillGap(...two(d.gapcat)); else if (d.gappick) pickCat(num(gaps.find((g) => g.tx_id === d.gappick).gap) > 0 ? "income" : "spending", "What was it?", (c) => fillGap(d.gappick, c)); else if (d.gapown) pickAcc("Which of your accounts?", accts().filter((a) => a.id !== gaps.find((g) => g.tx_id === d.gapown).account_id), (a) => fillGap(d.gapown, null, a));
   else if (d.acct) { const [id, a] = two(d.acct); run(from("transactions").update({ account_id: a, review: tx1(id).review.filter((r) => r !== "account") }).eq("id", id), "Saved"); }
   else if (d.keep) run(from("transactions").update({ review: tx1(d.keep).review.filter((r) => r !== "looks_alike") }).eq("id", d.keep), "Kept both"); else if (d.drop) remove("tx", d.drop);
-  else if (d.closealert) run(from("alerts").update({ status: "closed", body: null }).eq("id", d.closealert), "Done"); else if (d.fromalert) { const a = alerts.find((x) => x.id === d.fromalert); openAdd({ amt: String(num(a.body?.match(/([\d,]+\.\d\d)/)?.[1].replace(/,/g, "")) || ""), date: bkkDay(a.received_at), alert: a.id }); }
+  else if (d.closealert) run(from("alerts").update({ status: "closed", body: null }).eq("id", d.closealert), "Done"); else if (d.fromalert) { const a = alerts.find((x) => x.id === d.fromalert); const x = a.source === "phone:screen" && READ.slip(a.body || "", bkkDay(a.received_at)); openAdd({ amt: String(x?.amount || num(a.body?.match(/([\d,]+\.\d\d)/)?.[1].replace(/,/g, "")) || ""), name: x?.name || "", date: x?.date || bkkDay(a.received_at), ...(x?.time ? { time: x.time } : {}), alert: a.id }); }
   else if ("month" in d) { st.recs = d.month; render(); } else if ("kind" in d) { st.kind = d.kind; render(); } else if (d.ins) { st.ins = shift(st.ins, +d.ins); render(); } else if (d.open) { st.open = st.open === d.open ? "" : d.open; render(); } else if (d.use) { st.use = d.use; render(); } else if (d.at) { st.at = d.at; render(); } else if (d.atp) { st.atp = d.atp; render(); }
   else if (d.cats) { st.cats = d.cats; st.cat = ""; render(); } else if (d.group) { st.cat = st.cat === d.group ? "" : d.group; render(); } else if (d.cat) catForm(catOf(d.cat)); else if (d.subcat) catForm(null, catOf(d.subcat)); else if (d.addcat) catForm(null, null, d.addcat);
   else if (d.dir) { if (A.dir !== d.dir && (d.dir === "in" || A.dir === "in")) A.cat = ""; A.dir = d.dir; render(); } else if (d.acat) { A.cat = A.cat === d.acat ? "" : d.acat; render(); } else if (d.aacc) pickAcc(d.aacc === "to" ? "Moved to" : A.dir === "in" ? "Into which account?" : "From which account?", accts().filter((a) => d.aacc !== "to" || a.id !== A.acc), (a) => { A[d.aacc] = a; if (A.to === A.acc) A.to = ""; render(); }); else if ("apick" in d) pickCat(A.dir === "in" ? "income" : "spending", "Category", (c) => { A.cat = c; render(); });
@@ -2581,6 +2672,11 @@ document.addEventListener("click", async (e) => {
   else if ("save" in d) saveAdd();
   else if ("names" in d) dialog(`<h2>My names on transfers</h2><p class="s">One spelling on each line, in Thai and English.</p><label>Names<textarea name="n" rows="5">${esc(names.join("\n"))}</textarea></label>${ends()}`, (n) => run(from("profile").update({ own_names: n.n.split("\n").map((s) => s.trim()).filter(Boolean) }).eq("id", "me"), "Names saved"));
   else if ("connect" in d) connectPhone();
+  else if (d.sc) { st.sc = d.sc; render(); } else if (d.sccopy) copy(b, about.shortcut.link + encodeURIComponent(d.sccopy));
+  else if ("scon" in d || "scoff" in d) {
+    if ("scoff" in d && !(await sheet("Turn off the shortcut?", '<p class="s">The link stops working. Your payments stay.</p>', [["yes", "Turn off", "black"]]))) return;
+    b.disabled = true; const r = await rpc("shortcut", { on: "scon" in d }); if (r.error) { b.disabled = false; return toast(why(r.error)); } about = r.about || about; render();
+  }
   else if (d.unphone) { if (await sheet("Disconnect this phone?", '<p class="s">It can no longer open your records. You can connect it again later.</p>', [["yes", "Disconnect", "black"]])) { const r = await rpc("disconnect", { id: d.unphone }); if (r.error) return toast(why(r.error)); about = r.about; render(); toast("Disconnected"); } }
   else if ("leave" in d) { if (await sheet("Disconnect this phone?", '<p class="s">Your records stay safe in Google. You need a new code to connect it again.</p>', [["yes", "Disconnect", "black"]])) { const r = await rpc("leave"); if (r.error) return toast(why(r.error)); await window.PHONE.forget(); } }
   else if (b.id === "export") { const r = await rpc("export_mine"); if (r.error) return toast("No copy was made. Try again."); const u = URL.createObjectURL(new Blob([JSON.stringify(r.data)], { type: "application/json" })), a = document.createElement("a"); a.href = u; a.download = `money-${iso(today())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4); }
