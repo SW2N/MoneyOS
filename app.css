@@ -96,8 +96,8 @@
 }
 /* Two looks from one set of names. Food, transportation, bills and shopping have a colour; every other category is grey.
    Numbers: --up is money in or safe, --dn is minus or over, --warn needs a look. */
-:root{--food:#E8622C;--move:#3B86EA;--bill:#C28409;--shop:#DB4C85;color-scheme:dark;--bg:#0F1012;--sf:#191A1D;--hi:#28292E;--in:#25262B;--dl:#1B1C1F;--tx:#F4F4F5;--mu:#A0A2A9;--ln:#2C2E33;--up:#3FD683;--dn:#FF6262;--warn:#F5B04C;--go:#3FD683;--gt:#06210F;--tr:#1F2024;--ot:#63666E;--k1:#9EA2AB;--k2:#71757F;--k3:#4C4F57;--k4:#C4C7CD;--out:cubic-bezier(.23,1,.32,1)}
-:root[data-look=light]{color-scheme:light;--bg:#fff;--sf:#F5F5F6;--hi:#E6E7E9;--in:#F1F1F3;--dl:#fff;--tx:#141518;--mu:#5C5F67;--ln:#E1E2E5;--up:#08803D;--dn:#D9132A;--warn:#955000;--go:#141518;--gt:#fff;--tr:#EEEEF0;--ot:#A9ACB3;--k1:#6A6E78;--k2:#989CA5;--k3:#C2C5CB;--k4:#40434B}
+:root{--food:#E8622C;--move:#3B86EA;--bill:#C28409;--shop:#DB4C85;color-scheme:dark;--bg:#0F1012;--sf:#191A1D;--hi:#28292E;--in:#25262B;--dl:#1B1C1F;--tx:#F4F4F5;--mu:#A0A2A9;--ln:#2C2E33;--up:#3FD683;--dn:#FF6262;--warn:#F5B04C;--go:#3FD683;--gt:#06210F;--tr:#1F2024;--ot:#63666E;--k1:#9EA2AB;--k2:#71757F;--k3:#4C4F57;--k4:#C4C7CD;--a1:#9BE3DC;--a2:#57C4BB;--a3:#2E9A92;--a4:#1F706B;--a5:#184F4C;--out:cubic-bezier(.23,1,.32,1)}
+:root[data-look=light]{color-scheme:light;--bg:#fff;--sf:#F5F5F6;--hi:#E6E7E9;--in:#F1F1F3;--dl:#fff;--tx:#141518;--mu:#5C5F67;--ln:#E1E2E5;--up:#08803D;--dn:#D9132A;--warn:#955000;--go:#141518;--gt:#fff;--tr:#EEEEF0;--ot:#A9ACB3;--k1:#6A6E78;--k2:#989CA5;--k3:#C2C5CB;--k4:#40434B;--a1:#0E4B47;--a2:#1B746D;--a3:#379B92;--a4:#7BC3BB;--a5:#B4DCD7}
 *{box-sizing:border-box;margin:0;min-width:0}html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{font:16px/1.4 "Google Sans",system-ui,sans-serif;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:clip}
 main{display:block;max-width:460px;min-height:100vh;margin:auto;padding:16px 20px calc(112px + env(safe-area-inset-bottom))}
@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}header.sub{margin-bottom:20px}header.sub h1{font-size:20px;letter-spacing:0}header+.box{margin-top:20px}
 .rd{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--sf)}span.rd{background:none}
-.big2{font-size:44px;line-height:1.15;font-weight:600;margin:4px 0;font-variant-numeric:tabular-nums}.mid{flex:none;font-size:24px;font-weight:600;line-height:1.2;white-space:nowrap}.box>.mid{font-size:30px}
+.big2{font-size:clamp(34px,11.5vw,44px);white-space:nowrap;line-height:1.15;font-weight:600;margin:4px 0;font-variant-numeric:tabular-nums}.mid{flex:none;font-size:24px;font-weight:600;line-height:1.2;white-space:nowrap}.box>.mid{font-size:30px}
 .pill:has(svg){display:flex;align-items:center;justify-content:center;gap:8px}.pill svg.i{width:20px;height:20px}.pill{min-height:48px;border-radius:12px;padding:0 16px;text-align:center;font-weight:600;line-height:1.2}.wide{width:100%;display:block}.quiet{color:var(--mu);font-weight:500}.black{background:var(--go);color:var(--gt)}.glass{background:var(--hi)}
 .acts,.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}.acts.one{grid-template-columns:1fr}.acts.one+.txt{margin:4px 0 0}
 .txt{min-height:44px;font-size:15px;font-weight:500;color:var(--mu);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;white-space:nowrap}.txt.wide{text-align:center;margin-top:8px}.txt.bad{color:var(--dn)}
@@ -193,6 +193,10 @@ body[data-saving] #dock:before{content:"";position:absolute;left:0;top:-1px;heig
 .val,.mid,.big2,.ring b,.face b,.plastic b,.lg b,.amt,.tot{letter-spacing:.012em}
 .steps{margin:12px 0 4px;padding-left:22px}.steps li{padding:5px 0 5px 4px}
 a.pill{display:grid;place-items:center;text-decoration:none}
+/* what you own: each group's share, and its colour beside its name */
+.g-cash{--g:var(--a1)}.g-inv{--g:var(--a2)}.g-lock{--g:var(--a3)}.g-prop{--g:var(--a4)}.g-use{--g:var(--a5)}
+.mix{display:flex;gap:3px;height:28px;margin:16px 0 4px}.mix i{min-width:6px;border-radius:6px;background:var(--g)}
+.gk{display:flex;align-items:center;gap:8px}.gk::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--g)}
 /* The phone gives its status bar the colour of this strip, so the top of the screen matches the app */
 #lid{position:fixed;z-index:4;top:0;left:0;right:0;height:calc(14px + env(safe-area-inset-top));background-color:var(--bg)}
 main{padding-top:calc(16px + env(safe-area-inset-top))}
