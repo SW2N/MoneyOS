@@ -50,7 +50,7 @@
   const form = `<label>Code<input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" type="password"></label><div class="grid2"><button class="pill glass" id="paste">Paste</button><button class="pill black" id="join">Connect</button></div>`;
   $("#app").innerHTML = `<h1>${app ? "Connect this phone" : "Add this page to your Home Screen"}</h1>` + (!store ? '<p class="s">Private browsing cannot keep the key. Open this page in a normal tab.</p>' : app
     ? `<p class="s">Your records are in your own Google account. Get a code in Settings on your Google page, under Your phone.</p>${form}`
-    : `<ol class="steps"><li>On your phone, tap Share, then Add to Home Screen.</li><li>Open the new Money icon.</li><li>If it asks for the code, tap Paste.</li></ol>`) + '<p class="s" id="why" role="status"></p>';
+    : `<ol class="steps"><li>On your phone, tap Share, then Add to Home Screen.</li><li>Open the new MoneyOS icon.</li><li>If it asks for the code, tap Paste.</li></ol>`) + '<p class="s" id="why" role="status"></p>';
   if (!$("#join")) return;
   $("#join").onclick = () => join(found($("#code").value));
   $("#paste").onclick = async () => { try { $("#code").value = await navigator.clipboard.readText(); $("#join").click(); } catch { say("Hold the box above and choose Paste."); } };
